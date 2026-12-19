@@ -64,3 +64,7 @@ for g in netplan sshd-socket-generator systemd-cryptsetup-generator \
 done
 # No tmpfiles.d entry is under /dev, and boot.service waits for these
 systemctl mask systemd-tmpfiles-setup-dev-early.service systemd-tmpfiles-setup-dev.service
+
+# Start only when already opted in. Keep the user's pairing database.
+systemctl enable carrot-bluetooth-radio.service
+systemctl disable bluetooth.service

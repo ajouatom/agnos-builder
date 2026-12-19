@@ -19,6 +19,8 @@ apt-get install --no-install-recommends -yq \
     apport \
     apport-retrace \
     bc \
+    bluez \
+    rfkill \
     dnsmasq-base \
     gdb \
     git \
