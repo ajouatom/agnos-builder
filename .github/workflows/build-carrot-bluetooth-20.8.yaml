@@ -28,6 +28,12 @@ jobs:
           lfs: true
           submodules: true
 
+      - name: Verify pinned legacy C3 and upstream 20.8 C3X/C4 firmware manifests
+        run: |
+          sha256sum -c patches/agnos-base/SHA256SUMS
+          python3 -m json.tool patches/agnos-base/c3-base.json >/dev/null
+          python3 -m json.tool patches/agnos-base/c4-base.json >/dev/null
+
       - name: Set custom AGNOS version
         run: printf '%s' "$AGNOS_VERSION" > VERSION
 
@@ -89,12 +95,6 @@ jobs:
           grep -q '^CONFIG_NVME_CORE=y$' agnos-kernel-sdm845/out/.config
           grep -q '^CONFIG_BLK_DEV_NVME=y$' agnos-kernel-sdm845/out/.config
 
-      - name: Fetch pinned legacy C3 and upstream 20.8 C3X/C4 firmware manifests
-        run: |
-          base="https://raw.githubusercontent.com/ajouatom/openpilot/$OPENPILOT_MANIFEST_COMMIT/openpilot/system/hardware/tici"
-          curl --fail --location "$base/agnos-tici.json" --output /tmp/agnos-c3-base.json
-          curl --fail --location "https://raw.githubusercontent.com/commaai/openpilot/7b463c9ba4eef682ba179e5ac24da4110d65d573/openpilot/system/hardware/tici/agnos.json" --output /tmp/agnos-c4-base.json
-
       - name: Package custom OTA release
         run: |
           python3 scripts/package_carrot_agnos.py \
@@ -103,8 +103,8 @@ jobs:
             --system output/system.img \
             --c3-boot output/boot-c3-c3clone.img \
             --c4-boot output/boot-c3x-c4.img \
-            --c3-base-manifest /tmp/agnos-c3-base.json \
-            --c4-base-manifest /tmp/agnos-c4-base.json \
+            --c3-base-manifest patches/agnos-base/c3-base.json \
+            --c4-base-manifest patches/agnos-base/c4-base.json \
             --output-dir output/carrot-ota
           printf 'builder_commit=%s\n' "$GITHUB_SHA" > output/carrot-ota/PROVENANCE
           printf 'kernel_base=%s\n' "$(git -C agnos-kernel-sdm845 rev-parse HEAD)" >> output/carrot-ota/PROVENANCE
