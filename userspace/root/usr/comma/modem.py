@@ -326,15 +326,11 @@ class Modem:
     return bool(r) and not r[0].startswith("AT")
 
   def _configure_modem(self, modem_version: str):
-    if not modem_version.startswith("EG25"):
+    if not modem_version.startswith(("EC20", "EG25")):
       return
     cmds = [
       # clear initial EPS bearer APN (some carriers reject the default)
       'AT+CGDCONT=0,"IP",""',
-
-      # SIM hot swap
-      'AT+QSIMDET=1,0',
-      'AT+QSIMSTAT=1',
 
       # configure modem as data-centric
       'AT+QNVW=5280,0,"0102000000000000"',
@@ -343,6 +339,16 @@ class Modem:
     ]
     for c in cmds:
       self._at(c)
+
+    # Preserve the Carrot tizi-only SIM hot-swap policy.
+    try:
+      with open("/sys/firmware/devicetree/base/model") as f:
+        model = f.read().rstrip("\x00\r\n").lower().removeprefix("comma ")
+    except OSError:
+      return
+    if model == "tizi":
+      self._at('AT+QSIMDET=1,0')
+      self._at('AT+QSIMSTAT=1')
 
   def _sync_ports(self) -> bool:
     """The modem's nodes come up root only every time it enumerates, and their numbers

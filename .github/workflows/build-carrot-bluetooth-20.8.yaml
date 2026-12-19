@@ -31,6 +31,7 @@ jobs:
       - name: Verify pinned legacy C3 and upstream 20.8 C3X/C4 firmware manifests
         run: |
           sha256sum -c patches/agnos-base/SHA256SUMS
+          python3 scripts/check_carrot_modem.py
           python3 -m json.tool patches/agnos-base/c3-base.json >/dev/null
           python3 -m json.tool patches/agnos-base/c4-base.json >/dev/null
 
